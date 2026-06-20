@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños!</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. PORTADA PRINCIPAL --- */
+        .portada {
+            height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.9)), 
+                        url('https://i.pinimg.com/webp/736x/f2/43/b3/f243b34ac4ec345631fbb92fe597eaf7.webp') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .portada h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #ff4a75;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        .portada p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin-bottom: 30px;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .btn-comenzar {
+            background-color: #ff4a75;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 74, 117, 0.4);
+            transition: transform 0.3s, background-color 0.3s;
+        }
+
+        .btn-comenzar:hover {
+            transform: scale(1.05);
+            background-color: #e03e65;
+        }
+
+        /* --- 2. PANTALLA DE ANIMACIÓN (CANVAS ESPACIO NEGRO) --- */
+        .contenedor-animacion {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: #000000;
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            text-align: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .interfaz-animacion {
+            position: relative;
+            z-index: 2; 
+            pointer-events: none; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+        }
+
+        .texto-animacion {
+            font-size: 1.8rem;
+            max-width: 800px;
+            color: #ffffff;
+            opacity: 0;
+            animation: fadeInOut 4s forwards;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            position: absolute;
+        }
+
+        .contenedor-boton-final {
+            display: none;
+            margin-top: auto;
+            margin-bottom: 60px;
+            animation: fadeIn 1.5s forwards;
+            pointer-events: auto; 
+        }
+
+        .btn-siguiente {
+            background-color: #ffffff;
+            color: #000;
+            padding: 14px 40px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 0 25px rgba(255,255,255,0.6);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn-siguiente:hover { 
+            transform: scale(1.05);
+            background-color: #f0f0f0;
+        }
+
+        /* --- 3. SECCIÓN DE MÚSICA --- */
+        .seccion-musica {
+            padding: 80px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .seccion-musica h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+        }
+
+        .seccion-musica h2::after {
+            content: '✨🌸✨';
+            display: block;
+            font-size: 1.2rem;
+            margin-top: 10px;
+        }
+
+        .grid-artistas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .tarjeta-cancion {
+            background-color: #1e1e1e;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .tarjeta-cancion:hover { transform: translateY(-5px); }
+
+        .img-artista {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 3px solid #ff4a75;
+        }
+
+        .info-cancion h3 { font-size: 1.4rem; margin-bottom: 5px; }
+        .info-cancion p { color: #a7a7a7; margin-bottom: 20px; }
+        audio { width: 100%; margin-top: auto; border-radius: 30px; }
+        audio::-webkit-media-controls-enclosure { background-color: #282828; }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        @keyframes fadeIn { to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <header class="portada" id="portadaPrincipal">
+        <h1>Feliz cumpleaños✨</h1>
+        <p>Se esta poniendo viejita JAJAJAJA</p>
+        <button class="btn-comenzar" onclick="iniciarAnimacion()">Siguiente</button>
+    </header>
+
+    <div class="contenedor-animacion" id="pantallaAnimacion">
+        <canvas id="canvasEstrellas"></canvas>
+
+        <div class="interfaz-animacion">
+            <div class="texto-animacion" id="textoFluyente">Tengo algo que mostrarte...</div>
+
+            <div class="contenedor-boton-final" id="bloqueBoton">
+                <button class="btn-siguiente" id="textoBoton" onclick="avanzarEscena()">Toca para continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="seccion-musica" id="seccionMusica">
+        <h2>Tus cantantes favoritos</h2>
+        <div class="grid-artistas">
+            <div class="tarjeta-cancion">
+                <img src="https://i.pinimg.com/736x/cf/e7/23/cfe72332da4889ed9e719171412392e5.jpg" class="img-artista">
+                <div class="info-cancion">
+                    <h3> THE FIRST TIME</h3>
+                    <p>Damiano David</p>
+                </div>
+                <audio controls src="Damiano.mpeg"></audio>
+            </div>
+            <div class="tarjeta-cancion">
+                <img src="https://i.pinimg.com/webp/736x/14/b2/b4/14b2b40a70eb7138a883fa81d66d75bb.webp" class="img-artista">
+                <div class="info-cancion">
+                    <h3>DRUGS AND MONEY</h3>
+                    <p>Chase Atlantic</p>
+                </div>
+                <audio controls src="chase.mpeg"></audio>
+            </div>
+             <div class="tarjeta-cancion">
+                <img src="https://es.pinterest.com/pin/72761350229112062/" class="img-artista">
+                <div class="info-cancion">
+                    <h3>MAMMAMIA</h3>
+                    <p>Maneski</p>
+                </div>
+                <audio controls src="Manes.mpeg"></audio>
+            </div>
+               <div class="tarjeta-cancion">
+                <img src="https://i.pinimg.com/736x/cd/10/f8/cd10f8a120eae16c127d8aeb40b7d6f4.jpg" class="img-artista">
+                <div class="info-cancion">
+                    <h3>SWEET DREAMS</h3>
+                    <p>Marilyn Manson</p>
+                </div>
+                <audio controls src="Swee.mpeg"></audio>
+            </div>
+                <div class="tarjeta-cancion">
+                <img src="https://i.pinimg.com/736x/ee/28/18/ee2818825f095362a57f0474ddf4e663.jpg" class="img-artista">
+                <div class="info-cancion">
+                    <h3>REFLECTIONS</h3>
+                    <p>THE NEIGHBOURHOOD</p>
+                </div>
+                <audio controls src="neig.mpeg"></audio>
+            </div>
+              </div>
+                <div class="tarjeta-cancion">
+                <img src="https://i.pinimg.com/736x/45/61/ea/4561eafd90986b1b48239c05d9b0c2f8.jpg" class="img-artista">
+                <div class="info-cancion">
+                    <h3>SIGN OF THE TIMES</h3>
+                    <p>Harry Styles</p>
+                </div>
+                <audio controls src="harri.mpeg"></audio>
+            
+        </div>
+    </main>
+
+    <audio id="musicaIntro" src="tyl.mpeg"></audio>
+
+    <script>
+        const canvas = document.getElementById('canvasEstrellas');
+        const ctx = canvas.getContext('2d');
+        const musicaIntro = document.getElementById('musicaIntro');
+        
+        let estrellas = [];
+        let estrellasDeFondo = []; 
+        let modoActual = 'flotando'; 
+        let escenaPaso = 1;
+        const totalEstrellas = 3000; 
+        const totalFondo = 120; 
+
+        function ajustarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ajustarCanvas);
+
+        function crearEspacioProfundo() {
+            estrellasDeFondo = [];
+            for (let i = 0; i < totalFondo; i++) {
+                estrellasDeFondo.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    tamaño: Math.random() * 1.2 + 0.3,
+                    brillo: Math.random() * 0.5 + 0.3
+                });
+            }
+        }
+
+        function obtenerPuntosTexto() {
+            const puntos = [];
+            const tamañoTexto = Math.min(canvas.width * 0.065, 65);
+            ctx.font = "bold " + tamañoTexto + "px Arial";
+            ctx.fillStyle = "white";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            
+            ctx.fillText("Feliz Cumpleaños", canvas.width / 2, canvas.height / 2 - tamañoTexto * 0.9);
+            ctx.fillText('"17"', canvas.width / 2, canvas.height / 2 + tamañoTexto * 0.9);
+            
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let y = 0; y < canvas.height; y += 3) {
+                for (let x = 0; x < canvas.width; x += 3) {
+                    const index = (y * canvas.width + x) * 4;
+                    if (imgData.data[index + 3] > 140) {
+                        puntos.push({x: x, y: y, color: '#ffffff'});
+                    }
+                }
+            }
+            return puntos;
+        }
+
+        function obtenerPuntosRamo() {
+            const puntos = [];
+            const centroX = canvas.width / 2;
+            const centroY = canvas.height / 2 - 60;
+
+            function mapearFlor(cx, cy, numPetalos, radioMax, tipo) {
+                const particulasFlor = tipo === 'girasol' ? 140 : 90;
+                for (let i = 0; i < particulasFlor; i++) {
+                    const angulo = (i / particulasFlor) * Math.PI * 2 * 3.5; 
+                    const rFlor = (i / particulasFlor) * radioMax;
+                    const factorPetalo = Math.abs(Math.sin(angulo * (numPetalos / 2)));
+                    const x = cx + Math.cos(angulo) * rFlor * (0.4 + 0.6 * factorPetalo);
+                    const y = cy + Math.sin(angulo) * rFlor * (0.4 + 0.6 * factorPetalo);
+                    
+                    let color = '#ffffff';
+                    if (tipo === 'girasol') {
+                        color = rFlor < radioMax * 0.35 ? '#3b220c' : '#ffd700';
+                    } else if (tipo === 'tulipan') {
+                        color = '#ff2e63';
+                    } else if (tipo === 'margarita') {
+                        color = rFlor < radioMax * 0.25 ? '#ffcc00' : '#ffffff';
+                    }
+                    puntos.push({x: x, y: y, color: color});
+                }
+            }
+
+            mapearFlor(centroX, centroY - 30, 12, 50, 'girasol');
+            mapearFlor(centroX - 45, centroY - 60, 10, 45, 'girasol');
+            mapearFlor(centroX + 45, centroY - 60, 10, 45, 'girasol');
+
+            mapearFlor(centroX - 75, centroY + 15, 6, 40, 'tulipan');
+            mapearFlor(centroX - 115, centroY - 20, 6, 38, 'tulipan');
+            mapearFlor(centroX - 40, centroY + 25, 6, 40, 'tulipan');
+
+            mapearFlor(centroX + 75, centroY + 15, 14, 38, 'margarita');
+            mapearFlor(centroX + 115, centroY - 20, 14, 38, 'margarita');
+            mapearFlor(centroX + 40, centroY + 25, 14, 36, 'margarita');
+
+            for (let i = 0; i < 400; i++) {
+                const angulo = Math.random() * Math.PI * 2;
+                const radio = 80 + Math.random() * 55;
+                const x = centroX + Math.cos(angulo) * radio * 1.1;
+                const y = centroY - 20 + Math.sin(angulo) * radio * 0.8;
+                puntos.push({x: x, y: y, color: '#145c1e'});
+            }
+
+            const puntoAmarreX = centroX;
+            const puntoAmarreY = centroY + 180;
+            for (let i = 0; i < 500; i++) {
+                const inicioX = centroX + (Math.random() - 0.5) * 220;
+                const inicioY = centroY + 10;
+                const pct = Math.random();
+                const x = inicioX * (1 - pct) + puntoAmarreX * pct + (Math.random() - 0.5) * 6;
+                const y = inicioY * (1 - pct) + puntoAmarreY * pct;
+                puntos.push({x: x, y: y, color: '#27ae60'});
+            }
+
+            return puntos;
+        }
+
+        function crearEstrellas() {
+            ajustarCanvas();
+            crearEspacioProfundo();
+            const puntosTexto = obtenerPuntosTexto();
+            const puntosRamo = obtenerPuntosRamo();
+
+            estrellas = [];
+            for (let i = 0; i < totalEstrellas; i++) {
+                const ptTexto = puntosTexto[i % puntosTexto.length] || {x: canvas.width/2, y: canvas.height/2, color: '#ffffff'};
+                const ptRamo = puntosRamo[i % puntosRamo.length] || {x: canvas.width/2, y: canvas.height/2, color: '#ffffff'};
+
+                estrellas.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    txtX: ptTexto.x,
+                    txtY: ptTexto.y,
+                    txtColor: ptTexto.color,
+                    ramoX: ptRamo.x,
+                    ramoY: ptRamo.y,
+                    ramoColor: ptRamo.color,
+                    colorActual: '#ffffff',
+                    tamaño: Math.random() * 1.5 + 0.6,
+                    velocidad: Math.random() * 0.045 + 0.02
+                });
+            }
+        }
+
+        function animar() {
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            for (let i = 0; i < totalFondo; i++) {
+                let f = estrellasDeFondo[i];
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.tamaño, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${f.brillo})`;
+                ctx.fill();
+            }
+
+            for (let i = 0; i < totalEstrellas; i++) {
+                let e = estrellas[i];
+
+                if (modoActual === 'texto') {
+                    e.x += (e.txtX - e.x) * e.velocidad;
+                    e.y += (e.txtY - e.y) * e.velocidad;
+                    e.colorActual = e.txtColor;
+                } else if (modoActual === 'ramo') {
+                    e.x += (e.ramoX - e.x) * e.velocidad;
+                    e.y += (e.ramoY - e.y) * e.velocidad;
+                    e.colorActual = e.ramoColor;
+                } else {
+                    e.y -= 0.4;
+                    if (e.y < 0) e.y = canvas.height;
+                    e.colorActual = '#ffffff';
+                }
+
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, e.tamaño, 0, Math.PI * 2);
+                ctx.fillStyle = e.colorActual;
+                
+                if (modoActual !== 'flotando') {
+                    ctx.shadowBlur = 6;
+                    ctx.shadowColor = e.colorActual;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+                
+                ctx.fill();
+            }
+            requestAnimationFrame(animar);
+        }
+
+        function iniciarAnimacion() {
+            document.getElementById('portadaPrincipal').style.display = 'none';
+            document.getElementById('pantallaAnimacion').style.display = 'flex';
+            
+            // Iniciar la música de fondo al dar click al 1er Botón
+            musicaIntro.play().catch(e => console.log("Audio Cargado"));
+
+            crearEstrellas();
+            animar();
+
+            setTimeout(() => {
+                const texto = document.getElementById('textoFluyente');
+                texto.innerText = "Mira las estrellas... ";
+                texto.style.animation = 'none';
+                texto.offsetHeight; 
+                texto.style.animation = 'fadeInOut 4s forwards';
+            }, 4000);
+
+            setTimeout(() => {
+                document.getElementById('textoFluyente').style.display = 'none';
+                modoActual = 'texto'; 
+            }, 8000);
+
+            setTimeout(() => {
+                document.getElementById('bloqueBoton').style.display = 'block';
+                // BOTÓN 2: Aparece en pantalla
+                document.getElementById('textoBoton').innerText = "Toca para continuar";
+            }, 12000);
+        }
+
+        function avanzarEscena() {
+            if (escenaPaso === 1) {
+                // Al presionar el BOTÓN 2, pasamos al ramo, pero la música SIGUE SONANDO
+                modoActual = 'ramo';
+                // BOTÓN 3: El botón cambia de texto y se convierte en el definitivo
+                document.getElementById('textoBoton').innerText = "Toca para continuar";
+                escenaPaso = 2;
+            } else {
+                // Al presionar el BOTÓN 3, se ejecuta la función que apaga la música y abre la lista
+                mostrarMusica();
+            }
+        }
+
+        function mostrarMusica() {
+            // DETENER la música de fondo aquí en el 3er paso
+            musicaIntro.pause();
+            musicaIntro.currentTime = 0;
+
+            document.getElementById('pantallaAnimacion').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('pantallaAnimacion').style.display = 'none';
+                const seccionMusica = document.getElementById('seccionMusica');
+                seccionMusica.style.display = 'block';
+                setTimeout(() => { seccionMusica.style.opacity = '1'; }, 50);
+            }, 800);
+        }
+    </script>
+</body>
+</html>
